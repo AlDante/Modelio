@@ -31,6 +31,7 @@ import org.eclipse.jface.viewers.TableViewerColumn;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Table;
 import org.modelio.gproject.core.IGModelFragment;
 import org.modelio.platform.model.ui.swt.SelectionHelper;
@@ -80,7 +81,8 @@ public class FragmentPropertiesPanel implements IPanelProvider {
     @Override
     public Object createPanel(Composite parent) {
         this.composite = new Composite(parent, SWT.NONE);
-        
+        applyLightControlTheme(this.composite);
+
         FillLayout layout = new FillLayout();
         layout.marginHeight = 0;
         layout.marginWidth = 0;
@@ -100,10 +102,23 @@ public class FragmentPropertiesPanel implements IPanelProvider {
         });
         
         Table table = this.viewer.getTable();
+        applyLightControlTheme(table);
         table.setSize(table.computeSize(TABLE_WIDTH, 5));
         table.setHeaderVisible(true);
         table.setLinesVisible(true);
         return this.composite;
+    }
+
+    private void applyLightControlTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(control.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(control.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite compositeControl) {
+            compositeControl.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
     @objid ("0c7ec3b5-220f-4532-ab09-d27aff4bb3e2")

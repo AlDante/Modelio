@@ -47,6 +47,7 @@ import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.TreeItem;
@@ -147,7 +148,8 @@ public class NotesPanelView {
         gl.marginLeft = gl.marginRight = gl.marginWidth = 0;
         gl.horizontalSpacing = gl.verticalSpacing = 0;
         this.top.setLayout(gl);
-        
+        applyLightControlTheme(this.top);
+
         // The tool bar
         this.toolBar = new NotesPanelToolbar(this.controller);
         this.toolBar.createPanel(this.top);
@@ -157,9 +159,14 @@ public class NotesPanelView {
         this.shform = new SashForm(this.top, SWT.HORIZONTAL);
         this.shform.setLayout(new FillLayout());
         this.shform.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+        applyLightControlTheme(this.shform);
         this.tree = createNotesTree(this.shform);
+        applyLightControlTheme(this.tree.getTree());
         this.data = createNoteEditArea(this.shform);
-        
+        if (this.data.getPanel() instanceof Control control) {
+            applyLightControlTheme(control);
+        }
+
         this.shform.setWeights(new int[] { 30, 70 });
         
         this.dragListener = new MObjectViewerDragProvider(getTreeViewer());
@@ -379,6 +386,18 @@ public class NotesPanelView {
         
         });
         return viewer;
+    }
+
+    private void applyLightControlTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(control.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(control.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
     /**

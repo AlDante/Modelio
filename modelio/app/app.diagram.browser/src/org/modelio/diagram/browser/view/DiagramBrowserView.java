@@ -40,7 +40,9 @@ import org.eclipse.e4.ui.workbench.modeling.ESelectionService;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.modelio.diagram.browser.model.IBrowserModel;
 import org.modelio.diagram.browser.model.core.DiagramRef;
@@ -106,6 +108,7 @@ public class DiagramBrowserView {
         
         // Connect to session if one is open
         this.parent = aParent;
+        applyLightControlTheme(this.parent);
         this.projectService = aProjectService;
         if ((this.projectService != null) && (this.projectService.getOpenedProject() != null)) {
             onProjectOpened(this.projectService.getOpenedProject(), part, menuService, navigationService);
@@ -350,6 +353,18 @@ public class DiagramBrowserView {
         DiagramBrowserView.this.diagramBrowserPanelProvider.getPanel().getTree().dispose();
         DiagramBrowserView.this.diagramBrowserPanelProvider = null;
         
+    }
+
+    private void applyLightControlTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(control.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(control.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
 }

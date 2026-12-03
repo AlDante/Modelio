@@ -29,6 +29,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.modelio.metamodel.mda.ModuleComponent;
 import org.modelio.metamodel.uml.infrastructure.Element;
 import org.modelio.metamodel.uml.infrastructure.Stereotype;
@@ -64,8 +65,10 @@ public class TreePanel extends Composite {
     private void createGUI() {
         Composite treeArea = new Composite(this, SWT.NONE);
         treeArea.setLayout(new FillLayout());
+        applyLightControlTheme(treeArea);
 
         this.viewer = new TreeViewer(treeArea, SWT.MULTI | SWT.BORDER | SWT.V_SCROLL);
+        applyLightControlTheme(this.viewer.getTree());
         this.viewer.setLabelProvider(this.annotationLabelProvider);
         this.contentProvider = new TreeContentProvider();
         this.viewer.setContentProvider(this.contentProvider);
@@ -93,6 +96,18 @@ public class TreePanel extends Composite {
         properties[0] = "name";
         this.viewer.setColumnProperties(properties);
 
+    }
+
+    private void applyLightControlTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(control.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(control.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
     /**

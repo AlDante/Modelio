@@ -81,22 +81,26 @@ public class AppStatusBar {
         barLayout.marginHeight = 0;
         
         this.barContainer.setLayout(barLayout);
+        applyLightContainerTheme(this.barContainer);
         // this.barContainer.setBackground(UIColor.BLUE);
         
         // Create the area containers
         this.leftContainer = new Composite(this.barContainer, SWT.NONE);
         this.leftContainer.setLayout(createAreaContainerLayout());
         this.leftContainer.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
+        applyLightContainerTheme(this.leftContainer);
         // this.leftContainer.setBackground(UIColor.ORANGE);
         
         this.centerContainer = new Composite(this.barContainer, SWT.NONE);
         this.centerContainer.setLayout(createAreaContainerLayout());
         this.centerContainer.setLayoutData(new GridData(SWT.CENTER, SWT.FILL, true, false));
+        applyLightContainerTheme(this.centerContainer);
         // this.centerContainer.setBackground(UIColor.GREEN);
         
         this.rightContainer = new Composite(this.barContainer, SWT.NONE);
         this.rightContainer.setLayout(createAreaContainerLayout());
         this.rightContainer.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false));
+        applyLightContainerTheme(this.rightContainer);
         // this.rightContainer.setBackground(UIColor.YELLOW);
         
         // Fill area containers
@@ -135,10 +139,21 @@ public class AppStatusBar {
         // Group composite
         Composite groupContainer = new Composite(parent, SWT.NONE);
         groupContainer.setLayout(createGroupLayout());
+        applyLightContainerTheme(groupContainer);
         if (group.label != null) {
             new CLabel(groupContainer, SWT.NONE).setText(group.label);
         }
         return groupContainer;
+    }
+
+    private void applyLightContainerTheme(final Composite composite) {
+        if (composite == null || composite.isDisposed()) {
+            return;
+        }
+
+        composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        composite.setBackground(composite.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        composite.setForeground(composite.getDisplay().getSystemColor(SWT.COLOR_BLACK));
     }
 
     @objid ("53fd594e-7594-4a02-b88e-3aa66dc673e1")

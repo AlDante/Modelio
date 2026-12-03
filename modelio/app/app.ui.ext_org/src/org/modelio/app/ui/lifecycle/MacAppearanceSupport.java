@@ -79,28 +79,22 @@ final class MacAppearanceSupport {
     private static final String SHELL_HOOK_KEY = MacAppearanceSupport.class.getName() + ".shellHookInstalled";
 
     @objid ("5da21e0b-cf7f-4f87-a431-f8b29fb8229a")
-    private static final String SHELL_REFRESH_KEY = MacAppearanceSupport.class.getName() + ".refreshScheduled";
+    private static final String SETTINGS_REFRESH_KEY = MacAppearanceSupport.class.getName() + ".settingsRefreshScheduled";
 
     @objid ("c4a0d77a-1735-4d4d-98f2-70bc907402c4")
-    private static final String DISPLAY_REFRESH_KEY = MacAppearanceSupport.class.getName() + ".displayRefreshScheduled";
-
-    @objid ("39b37d38-3177-4f7d-9310-9183d6b8ed78")
-    private static final String ACTIVE_SHELL_KEY = MacAppearanceSupport.class.getName() + ".activeShell";
-
-    @objid ("22b7eef7-37b9-490b-bad6-4a4f6554838b")
     private static final String SHELL_WINDOW_THEME_KEY = MacAppearanceSupport.class.getName() + ".windowThemeApplied";
 
     @objid ("0d59112d-ec44-42a0-a567-fda0b2cafb7f")
     private static final String DEBUG_HOOK_KEY = MacAppearanceSupport.class.getName() + ".debugHookInstalled";
-
-    @objid ("11bc0a10-f604-4635-aa2e-525e2f37d6ad")
-    private static final String FIRST_THEME_LOG_KEY = MacAppearanceSupport.class.getName() + ".firstThemeLogged";
 
     @objid ("4d4249a4-cf47-48b8-9d16-909b24deaf7e")
     private static final String FIRST_SHOW_LOG_KEY = MacAppearanceSupport.class.getName() + ".firstShowLogged";
 
     @objid ("33150fd5-3146-4614-9a95-26bbd5119b5b")
     private static final String FIRST_PAINT_LOG_KEY = MacAppearanceSupport.class.getName() + ".firstPaintLogged";
+
+    @objid ("e6d2ff5d-f831-4448-a185-cd8a513eb80a")
+    private static final String FIRST_CONTENT_PAINT_THEME_KEY = MacAppearanceSupport.class.getName() + ".firstContentPaintThemeApplied";
 
     @objid ("2bc8917a-75dc-4a3d-b6e4-6f3aee0b0877")
     private MacAppearanceSupport() {
@@ -156,44 +150,37 @@ final class MacAppearanceSupport {
 
                 if (event.type == SWT.Settings) {
                     applyLightDisplayAppearance(display);
-                    scheduleGlobalRefresh(display, 0, "settings");
+                    scheduleSettingsRefresh(display);
                 }
 
                 if (event.widget instanceof Control control) {
                     if (event.type == SWT.Skin) {
                         applyLightDisplayAppearance(display);
                         if (control instanceof Shell shell) {
-                            applyLightShellTheme(shell);
-                        } else {
-                            applyLightControlThemeAncestors(control);
-                            applyLightControlThemeSelf(control);
+                            applyLightShellWindowAppearance(shell);
                         }
+                        applyLightControlThemeSelf(control);
                     } else if (event.type == SWT.Paint) {
                         if (control instanceof Shell shell) {
                             applyLightShellTheme(shell);
                         } else if (control instanceof CTabFolder) {
                             applyLightControlThemeSelf(control);
+                        } else {
+                            applyLightContentPaintSafetyNet(control);
                         }
                     } else if (event.type == SWT.Show) {
-                        applyLightDisplayAppearance(display);
                         if (control instanceof Shell shell) {
+                            applyLightDisplayAppearance(display);
                             applyLightShellTheme(shell);
-                            scheduleShellRefresh(shell);
-                            scheduleGlobalRefresh(display, 0, "shellShow");
-                        } else {
-                            applyLightControlThemeAncestors(control);
-                            applyLightControlTheme(control);
+                        } else if (shouldApplyShowThemeSafetyNet(control)) {
+                            applyLightControlThemeSelf(control);
                         }
                     } else if (control instanceof Shell shell) {
                         if (event.type == SWT.Activate || event.type == SWT.Deactivate) {
                             applyLightDisplayAppearance(display);
                             applyLightShellTheme(shell);
-                            scheduleShellRefresh(shell);
-                            if (updateActiveShell(display)) {
-                                scheduleGlobalRefresh(display, 0, "shellActiveChange");
-                            }
                         }
-                    } else if (control instanceof CTabFolder && (event.type == SWT.Activate || event.type == SWT.Show)) {
+                    } else if (control instanceof CTabFolder && event.type == SWT.Activate) {
                         applyLightControlTheme(control);
                     }
                 }
@@ -207,40 +194,32 @@ final class MacAppearanceSupport {
         display.addFilter(SWT.Show, listener);
         display.addFilter(SWT.Settings, listener);
         display.setData(SHELL_HOOK_KEY, Boolean.TRUE);
-        display.setData(ACTIVE_SHELL_KEY, display.getActiveShell());
 
         logDiagnostic("installLightControlHook installed on %s shells=%d", describeDisplay(display), display.getShells().length);
 
         for (final Shell shell : display.getShells()) {
             applyLightShellTheme(shell);
-            scheduleShellRefresh(shell);
         }
-
-        scheduleGlobalRefresh(display, 0, "initialInstall");
     }
 
     @objid ("eb9a5265-60b9-48d4-831d-08d115953c0d")
-    private static void scheduleGlobalRefresh(final Display display, final int delayMs, final String reason) {
+    private static void scheduleSettingsRefresh(final Display display) {
         if (display.isDisposed()) {
             return;
         }
 
-        if (Boolean.TRUE.equals(display.getData(DISPLAY_REFRESH_KEY))) {
-            logDiagnostic("scheduleGlobalRefresh skipped delayMs=%d reason=%s display=%s shells=%d pending=true",
-                    delayMs,
-                    reason,
+        if (Boolean.TRUE.equals(display.getData(SETTINGS_REFRESH_KEY))) {
+            logDiagnostic("scheduleSettingsRefresh skipped display=%s shells=%d pending=true",
                     describeDisplay(display),
                     display.getShells().length);
             return;
         }
 
-        display.setData(DISPLAY_REFRESH_KEY, Boolean.TRUE);
-        logDiagnostic("scheduleGlobalRefresh delayMs=%d reason=%s display=%s shells=%d pending=false",
-                delayMs,
-                reason,
+        display.setData(SETTINGS_REFRESH_KEY, Boolean.TRUE);
+        logDiagnostic("scheduleSettingsRefresh display=%s shells=%d pending=false",
                 describeDisplay(display),
                 display.getShells().length);
-        display.timerExec(delayMs, new Runnable() {
+        display.timerExec(0, new Runnable() {
             @Override
             public void run() {
                 try {
@@ -248,66 +227,16 @@ final class MacAppearanceSupport {
                         return;
                     }
 
-                    logDiagnostic("runGlobalRefresh delayMs=%d reason=%s display=%s shells=%d",
-                            delayMs,
-                            reason,
+                    logDiagnostic("runSettingsRefresh display=%s shells=%d",
                             describeDisplay(display),
                             display.getShells().length);
 
                     for (final Shell shell : display.getShells()) {
-                        applyLightControlTheme(shell);
-                    }
-                } finally {
-                    if (!display.isDisposed()) {
-                        display.setData(DISPLAY_REFRESH_KEY, null);
-                    }
-                }
-            }
-        });
-    }
-
-    @objid ("0345f042-2662-4f9b-aaaf-ae498b514e22")
-    private static boolean updateActiveShell(final Display display) {
-        final Shell currentActiveShell = display.getActiveShell();
-        final Object previousActiveShell = display.getData(ACTIVE_SHELL_KEY);
-        if (previousActiveShell == currentActiveShell) {
-            logDiagnostic("activeShell unchanged display=%s shell=%s",
-                    describeDisplay(display),
-                    describeWidget(currentActiveShell));
-            return false;
-        }
-
-        display.setData(ACTIVE_SHELL_KEY, currentActiveShell);
-        logDiagnostic("activeShell changed display=%s previous=%s current=%s",
-                describeDisplay(display),
-                describeWidget(previousActiveShell),
-                describeWidget(currentActiveShell));
-        return true;
-    }
-
-    @objid ("ab3bf57a-bf76-4eb4-bf2a-45c71389da89")
-    private static void scheduleShellRefresh(final Shell shell) {
-        if (shell.isDisposed() || Boolean.TRUE.equals(shell.getData(SHELL_REFRESH_KEY))) {
-            if (!shell.isDisposed()) {
-                logDiagnostic("scheduleShellRefresh skipped shell=%s pending=%s", describeControl(shell), shell.getData(SHELL_REFRESH_KEY));
-            }
-            return;
-        }
-
-        shell.setData(SHELL_REFRESH_KEY, Boolean.TRUE);
-        final Display display = shell.getDisplay();
-        logDiagnostic("scheduleShellRefresh shell=%s", describeControl(shell));
-        display.asyncExec(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    if (!shell.isDisposed()) {
-                        logDiagnostic("runShellRefresh shell=%s", describeControl(shell));
                         applyLightShellTheme(shell);
                     }
                 } finally {
-                    if (!shell.isDisposed()) {
-                        shell.setData(SHELL_REFRESH_KEY, null);
+                    if (!display.isDisposed()) {
+                        display.setData(SETTINGS_REFRESH_KEY, null);
                     }
                 }
             }
@@ -339,17 +268,27 @@ final class MacAppearanceSupport {
         applyLightControlTheme(shell);
     }
 
-    @objid ("13d8cfd3-7ecc-48b7-a004-76dba0e31785")
-    private static void applyLightControlThemeAncestors(final Control control) {
-        if (control == null || control.isDisposed()) {
+    @objid ("70e54fb3-f17d-4b41-b454-d39fe22fc1a9")
+    private static boolean shouldApplyShowThemeSafetyNet(final Control control) {
+        return supportsLightBackground(control)
+                || supportsDarkText(control)
+                || control instanceof Label
+                || control instanceof Link
+                || control instanceof Button;
+    }
+
+    @objid ("8cd7e312-f943-4955-95ba-18843970c94c")
+    private static void applyLightContentPaintSafetyNet(final Control control) {
+        if (control == null || control.isDisposed() || !shouldApplyShowThemeSafetyNet(control)) {
             return;
         }
 
-        Composite parent = control.getParent();
-        while (parent != null && !parent.isDisposed()) {
-            applyLightControlThemeSelf(parent);
-            parent = parent.getParent();
+        if (Boolean.TRUE.equals(control.getData(FIRST_CONTENT_PAINT_THEME_KEY))) {
+            return;
         }
+
+        control.setData(FIRST_CONTENT_PAINT_THEME_KEY, Boolean.TRUE);
+        applyLightControlThemeSelf(control);
     }
 
     @objid ("a5e5c568-5c2a-4f67-b1e0-c2a7d2d70ad4")
@@ -359,9 +298,6 @@ final class MacAppearanceSupport {
         }
 
         installDebugProbe(control);
-
-        final boolean logControl = shouldProbeControl(control);
-        final String beforeColours = logControl ? describeControlColours(control) : null;
 
         final Display display = control.getDisplay();
         final Color white = display.getSystemColor(SWT.COLOR_WHITE);
@@ -393,20 +329,6 @@ final class MacAppearanceSupport {
             tabFolder.setSelectionForeground(black);
             tabFolder.setForeground(black);
             applyLightTabFolderRendererTheme(tabFolder, white);
-        }
-
-
-        if (logControl) {
-            final String afterColours = describeControlColours(control);
-            final boolean firstLog = !Boolean.TRUE.equals(control.getData(FIRST_THEME_LOG_KEY));
-            if (firstLog || !beforeColours.equals(afterColours)) {
-                control.setData(FIRST_THEME_LOG_KEY, Boolean.TRUE);
-                logDiagnostic("theme control=%s before=%s after=%s children=%d",
-                        describeControl(control),
-                        beforeColours,
-                        afterColours,
-                        control instanceof Composite composite ? composite.getChildren().length : 0);
-            }
         }
     }
 
@@ -522,10 +444,18 @@ final class MacAppearanceSupport {
             return false;
         }
 
+        if (event.type == SWT.Settings) {
+            return true;
+        }
+
+        if (event.type != SWT.Skin) {
+            return false;
+        }
+
         return event.widget instanceof Shell
                 || event.widget instanceof CTabFolder
-                || event.type == SWT.Settings
-                || event.type == SWT.Skin;
+                || event.widget instanceof Tree
+                || event.widget instanceof StyledText;
     }
 
     @objid ("31d8a2e5-f043-4af5-88d2-4ee4c0ca9135")
@@ -533,10 +463,7 @@ final class MacAppearanceSupport {
         return control instanceof Shell
                 || control instanceof CTabFolder
                 || control instanceof Tree
-                || control instanceof Table
-                || control instanceof Text
-                || control instanceof StyledText
-                || control instanceof Combo;
+                || control instanceof StyledText;
     }
 
     @objid ("79289d76-82ce-4d06-88f6-c6d442bc0ce2")

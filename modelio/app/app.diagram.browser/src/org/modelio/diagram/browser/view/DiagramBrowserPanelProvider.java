@@ -41,6 +41,7 @@ import org.eclipse.swt.events.MouseEvent;
 import org.eclipse.swt.events.MouseListener;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Text;
 import org.modelio.diagram.browser.dnd.DiagramBrowserDragListener;
@@ -111,7 +112,8 @@ public class DiagramBrowserPanelProvider implements IPanelProvider {
     @Override
     public Object createPanel(Composite parent) {
         this.treeViewer = new TreeViewer(parent, SWT.MULTI);
-        
+        applyLightControlTheme(this.treeViewer.getTree());
+
         Transfer[] transferTypes = new Transfer[] { LocalSelectionTransfer.getTransfer() };
         this.treeViewer.addDragSupport(DND.DROP_MOVE | DND.DROP_COPY, transferTypes, new DiagramBrowserDragListener(this.treeViewer));
         this.treeViewer.addDropSupport(DND.DROP_MOVE, transferTypes,
@@ -142,6 +144,18 @@ public class DiagramBrowserPanelProvider implements IPanelProvider {
             }
         });
         return this.treeViewer;
+    }
+
+    private void applyLightControlTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(control.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(control.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
     @objid ("85b73ab8-54b9-11e2-85c1-002564c97630")

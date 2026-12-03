@@ -34,7 +34,9 @@ import org.eclipse.e4.ui.services.IServiceConstants;
 import org.eclipse.e4.ui.workbench.modeling.EModelService;
 import org.eclipse.e4.ui.workbench.modeling.ESelectionService;
 import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.modelio.audit.engine.core.IAuditDiagnostic;
 import org.modelio.audit.service.IAuditService;
 import org.modelio.audit.view.providers.AuditProviderFactory.AuditViewMode;
@@ -99,7 +101,8 @@ public class AuditView {
     @PostConstruct
     public void createControls(final IProjectService projectService, @Optional final IMModelServices mmService, final IModelioNavigationService navigationService, final MApplication application, final EModelService emService, final EMenuService menuService, final Composite parent, final MPart part) {
         this.parentComposite = parent;
-        
+        applyLightControlTheme(this.parentComposite);
+
         // With Eclipse 4.18, the toolbar is messed up, force it right manually...
         part.getToolbar().setVisible(true);
         
@@ -219,6 +222,18 @@ public class AuditView {
             }
         }
         
+    }
+
+    private void applyLightControlTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(control.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(control.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
 }

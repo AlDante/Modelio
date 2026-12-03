@@ -362,7 +362,8 @@ public class PropertyView implements IModelChangeListener, IStatusChangeListener
         layout.horizontalSpacing = 0;
         layout.verticalSpacing = 0;
         comp.setLayout(layout);
-        
+        applyLightRootTheme(comp);
+
         comp.addDisposeListener(ev -> {
             for (final PanelDescriptor desc : this.pvm.getPanels()) {
                 desc.getPanel().dispose();
@@ -385,13 +386,33 @@ public class PropertyView implements IModelChangeListener, IStatusChangeListener
         
         // The tab folder, populated with contributors
         this.tabFolder = new VTabFolder(comp, SWT.BORDER);
+        this.tabFolder.setBackground(UIColor.WHITE);
+        this.tabFolder.setForeground(UIColor.BLACK);
+        this.tabFolder.setSelectionBackground(UIColor.WHITE);
+        this.tabFolder.setSelectionForeground(UIColor.BLACK);
+        this.tabFolder.setBackgroundMode(SWT.INHERIT_DEFAULT);
         gd = new GridData(SWT.FILL, SWT.FILL, true, true);
         this.tabFolder.setLayoutData(gd);
         
         for (final PanelDescriptor desc : this.pvm.getPanels()) {
-            desc.getPanel().createPanel(this.tabFolder);
+            final Object panel = desc.getPanel().createPanel(this.tabFolder);
+            if (panel instanceof Control control) {
+                applyLightRootTheme(control);
+            }
         }
-        
+
+    }
+
+    private void applyLightRootTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(UIColor.WHITE);
+        control.setForeground(UIColor.BLACK);
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
     @objid ("d2eddd1d-8432-4fd3-98f4-500f9cb03af6")
@@ -452,6 +473,7 @@ public class PropertyView implements IModelChangeListener, IStatusChangeListener
         }
         
         final Control top = (Control) desc.getPanel().getPanel();
+        applyLightRootTheme(top);
         tabItem.setControl(top);
         tabItem.setData(PropertyView.PANEL, desc.getPanel());
         

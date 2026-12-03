@@ -38,6 +38,7 @@ import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.Tree;
 import org.modelio.metamodel.uml.infrastructure.Element;
@@ -108,7 +109,8 @@ public class ElementPropertyUi {
         gl.marginLeft = gl.marginRight = gl.marginWidth = 0;
         gl.horizontalSpacing = gl.verticalSpacing = 0;
         this.top.setLayout(gl);
-        
+        applyLightControlTheme(this.top);
+
         // The tool bar
         this.toolBar = new ElementPropertyPanelToolbar(this.controller);
         this.toolBar.createPanel(this.top);
@@ -117,13 +119,16 @@ public class ElementPropertyUi {
         this.shform = new SashForm(this.top, SWT.HORIZONTAL);
         this.shform.setLayout(new FillLayout());
         this.shform.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-        
+        applyLightControlTheme(this.shform);
+
         this.treePanel = new TreePanel(this.shform, SWT.NONE);
         this.treePanel.setLayout(new FillLayout());
-        
+        applyLightControlTheme(this.treePanel);
+
         this.contentPanel = new ContentPanel(this.shform, SWT.NONE);
         this.contentPanel.setLayout(new FillLayout());
-        
+        applyLightControlTheme(this.contentPanel);
+
         this.shform.setWeights(new int[] { 30, 70 });
         
         this.layoutChangeListener = new LayoutChangeListener(this);
@@ -330,6 +335,18 @@ public class ElementPropertyUi {
         Menu menu = menuMgr.createContextMenu(treeViewer.getTree());
         treeViewer.getTree().setMenu(menu);
         
+    }
+
+    private void applyLightControlTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(control.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(control.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
     @objid ("fa04acc0-b591-4dbd-bc4c-95367244ed8e")

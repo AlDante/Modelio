@@ -117,6 +117,9 @@ public class ScriptView {
         Display display = parent.getDisplay();
         
         this.shform = new SashForm(parent, SWT.VERTICAL | SWT.NO_REDRAW_RESIZE);
+        this.shform.setBackground(UIColor.WHITE);
+        this.shform.setForeground(UIColor.BLACK);
+        this.shform.setBackgroundMode(SWT.INHERIT_DEFAULT);
         this.font = new Font(display, "Courier New", 10, SWT.NORMAL);
         
         this.outputView = new OutputView(this.shform, SWT.H_SCROLL | SWT.V_SCROLL | SWT.FULL_SELECTION | SWT.BORDER);

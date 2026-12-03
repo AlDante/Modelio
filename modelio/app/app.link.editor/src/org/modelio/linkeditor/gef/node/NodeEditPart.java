@@ -72,14 +72,16 @@ public class NodeEditPart extends AbstractGraphicalEditPart implements org.eclip
         	@Override
         	public void colorize(GraphNode model, Figure rect, Label label, boolean focus) {
                 // The rectangle background color
-                rect.setBackgroundColor(model.isCentral() ? (focus ? ColorConstants.menuBackgroundSelected : ColorConstants.menuBackground) : ColorConstants.listBackground);
-                
+                rect.setBackgroundColor(model.isCentral() ? (focus ? ColorConstants.menuBackgroundSelected : ColorConstants.menuBackground) : UIColor.WHITE);
+
                 // The rectangle border color (line)
-                ((LineBorder)rect.getBorder()).setColor(model.isCentral() ? (hasFocus ? ColorConstants.menuBackgroundSelected : ColorConstants.buttonDarker) : ColorConstants.menuBackground);
-                
+                ((LineBorder)rect.getBorder()).setColor(model.isCentral() ? (hasFocus ? ColorConstants.menuBackgroundSelected : ColorConstants.buttonDarker) : UIColor.LIGHTGRAY);
+
                 // The text font color
                 if (model.getData() == null || model.getData().isShell()) {
                     label.setForegroundColor(UIColor.SHELL_ELEMENT_FG);
+                } else if (!model.isCentral()) {
+                    label.setForegroundColor(UIColor.BLACK);
                 } else {
                     label.setForegroundColor(Display.getDefault().getSystemColor(model.isCentral() ? (focus ? SWT.COLOR_LIST_SELECTION_TEXT : SWT.COLOR_LIST_FOREGROUND) : SWT.COLOR_LIST_FOREGROUND));
                 }

@@ -42,6 +42,7 @@ import org.eclipse.swt.layout.FormAttachment;
 import org.eclipse.swt.layout.FormData;
 import org.eclipse.swt.layout.FormLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.modelio.audit.engine.core.AuditEntry;
 import org.modelio.audit.engine.core.AuditRunnerStatus;
@@ -139,8 +140,10 @@ public class AuditPanelProvider implements IPanelProvider, IAuditListener, IAudi
         this.area = new Composite(parent, SWT.NO_REDRAW_RESIZE);
         final FormLayout layout = new FormLayout();
         this.area.setLayout(layout);
-        
+        applyLightControlTheme(this.area);
+
         this.auditTable = createAuditTable(this.area);
+        applyLightControlTheme(this.auditTable.getTree());
         //this.auditStatus = createAuditStatus(this.area);
         
         // attachments for audit table
@@ -300,6 +303,18 @@ public class AuditPanelProvider implements IPanelProvider, IAuditListener, IAudi
             }
         });
         return newTreeViewer;
+    }
+
+    private void applyLightControlTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        control.setBackground(control.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(control.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
     @objid ("0f3aef86-074c-4648-875f-8e86a3e643c8")

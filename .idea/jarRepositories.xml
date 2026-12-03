@@ -7,14 +7,14 @@
       <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/org.eclipse/gef-draw2d" />
     </remote-repository>
     <remote-repository>
-      <option name="id" value="SWT" />
-      <option name="name" value="SWT" />
-      <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/rcp-eclipse/swt" />
-    </remote-repository>
-    <remote-repository>
       <option name="id" value="svnkit" />
       <option name="name" value="svnkit" />
       <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/tmatesoft/svnkit-1.10.9" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="SWT" />
+      <option name="name" value="SWT" />
+      <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/rcp-eclipse/swt" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="jna" />
@@ -35,6 +35,11 @@
       <option name="id" value="commons-compress" />
       <option name="name" value="commons-compress" />
       <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/apache/commons-compress" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="rcp-Eclipse" />
+      <option name="name" value="rcp-Eclipse" />
+      <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/rcp-eclipse/eclipse-2026-03" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="xerces" />
@@ -72,14 +77,14 @@
       <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/org.eclipse/nebula" />
     </remote-repository>
     <remote-repository>
-      <option name="id" value="macos-arm64" />
-      <option name="name" value="macos-arm64" />
-      <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/rcp-eclipse/macos-arm64" />
-    </remote-repository>
-    <remote-repository>
       <option name="id" value="emf" />
       <option name="name" value="emf" />
       <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/org.eclipse/emf" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="macos-arm64" />
+      <option name="name" value="macos-arm64" />
+      <option name="url" value="file://$PROJECT_DIR$/${project.parent.relativePath}/dev-platform/rcp-target/rcp-eclipse/macos-arm64" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="slf4j" />

@@ -36,8 +36,10 @@ import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.e4.ui.model.application.ui.basic.MPart;
 import org.eclipse.e4.ui.model.application.ui.menu.MPopupMenu;
 import org.eclipse.e4.ui.workbench.modeling.EModelService;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.modelio.gproject.core.IGModelFragment;
 import org.modelio.gproject.core.IGProject;
 import org.modelio.gproject.parts.module.GModule;
@@ -100,7 +102,8 @@ public class BrowserView {
     public void postConstruct(final Composite parent, final MPart part) {
         // With Eclipse 4.18, the toolbar is messed up, force it right manually...
         part.getToolbar().setVisible(true);
-        
+        applyLightRootTheme(parent);
+
         // Read the extensions to find the effective browser panel
         // As only one panel is currently expected, just pick the first available one and post a LOG warning message for ignored definitions.
         this.contributedPanel = null;
@@ -122,7 +125,10 @@ public class BrowserView {
         
         if (this.contributedPanel != null) {
             ContextInjectionFactory.inject(this.contributedPanel, this.eclipseContext);
-            this.contributedPanel.createPanel(parent);
+            final Object panel = this.contributedPanel.createPanel(parent);
+            if (panel instanceof Control control) {
+                applyLightRootTheme(control);
+            }
         } else {
             BrowserViewActivator.LOG.error("No browser view contributed panel found !");
         }
@@ -202,6 +208,20 @@ public class BrowserView {
             part.setLabel(openedProject.getName());
         }
         
+    }
+
+    @objid ("9c1d0fd7-4bf7-46af-841e-6f8fbde856c3")
+    private void applyLightRootTheme(final Control control) {
+        if (control == null || control.isDisposed()) {
+            return;
+        }
+
+        final Display display = control.getDisplay();
+        control.setBackground(display.getSystemColor(SWT.COLOR_WHITE));
+        control.setForeground(display.getSystemColor(SWT.COLOR_BLACK));
+        if (control instanceof Composite composite) {
+            composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
+        }
     }
 
 }

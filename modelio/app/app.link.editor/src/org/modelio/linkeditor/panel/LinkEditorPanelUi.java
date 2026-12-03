@@ -20,7 +20,6 @@
 package org.modelio.linkeditor.panel;
 
 import com.modeliosoft.modelio.javadesigner.annotations.objid;
-import org.eclipse.draw2d.ColorConstants;
 import org.eclipse.draw2d.FigureUtilities;
 import org.eclipse.draw2d.Graphics;
 import org.eclipse.draw2d.GraphicsSource;
@@ -57,6 +56,7 @@ import org.modelio.linkeditor.gef.tools.PanSelectionTool;
 import org.modelio.linkeditor.panel.model.BackgroundModel;
 import org.modelio.linkeditor.panel.model.GraphNode;
 import org.modelio.linkeditor.view.ILinkEditorView;
+import org.modelio.platform.ui.UIColor;
 import org.modelio.platform.ui.UIImages;
 
 @objid ("6c6ca579-ff3a-473c-b763-a78ba0e7bdb2")
@@ -90,6 +90,9 @@ class LinkEditorPanelUi {
         this.controller = controller;
         
         this.composite = new Composite(parent, SWT.NONE);
+        this.composite.setBackground(UIColor.WHITE);
+        this.composite.setForeground(UIColor.BLACK);
+        this.composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
         GridLayout gl = new GridLayout(1, true);
         gl.horizontalSpacing = 0;
         gl.verticalSpacing = 0;
@@ -172,8 +175,9 @@ class LinkEditorPanelUi {
      */
     @objid ("1ba6ade8-5e33-11e2-b81d-002564c97630")
     private void configureGraphicalViewer(final GraphicalViewer viewer, IEclipseContext ctx) {
-        viewer.getControl().setBackground(ColorConstants.listBackground);
-        
+        viewer.getControl().setBackground(UIColor.WHITE);
+        viewer.getControl().setForeground(UIColor.BLACK);
+
         // Set the root edit part
         viewer.setRootEditPart(this.rootEditPart);
         viewer.setEditPartFactory(new LinkEditorEditPartFactory(ctx));
